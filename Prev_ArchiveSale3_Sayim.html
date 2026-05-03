@@ -120,7 +120,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 .prod-list{margin-top:8px;border:1px solid var(--border-md);border-radius:12px;overflow:hidden;max-height:210px;overflow-y:auto}
 
 /* ARŞİV TOGGLE */
-.arc-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.arc-toggle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
 .arc-btn{padding:12px;border:1.5px solid var(--border-md);border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:var(--muted);text-align:center;transition:all .12s;user-select:none}
 .arc-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
 
@@ -190,8 +190,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 
       <div class="step-label" style="margin-top:20px">Arşiv Tipi</div>
       <div class="arc-toggle">
-        <div class="arc-btn active" id="arc-online" onclick="selectArc('online')">🌐 Online Arşiv</div>
-        <div class="arc-btn" id="arc-fiziksel" onclick="selectArc('fiziksel')">📦 Fiziksel Arşiv</div>
+        <div class="arc-btn active" id="arc-online" onclick="selectArc('online')">🌐 Online</div>
+        <div class="arc-btn" id="arc-fiziksel" onclick="selectArc('fiziksel')">📦 Fiziksel</div>
+        <div class="arc-btn" id="arc-normal" onclick="selectArc('normal')">🏪 Normal Stok</div>
       </div>
 
       <div class="step-label" style="margin-top:20px">Özet</div>
@@ -311,6 +312,7 @@ window.selectArc = function(type) {
   arcType = type;
   document.getElementById('arc-online').classList.toggle('active', type === 'online');
   document.getElementById('arc-fiziksel').classList.toggle('active', type === 'fiziksel');
+  document.getElementById('arc-normal').classList.toggle('active', type === 'normal');
 };
 
 window.filterProds = function() {
@@ -333,10 +335,11 @@ window.selectProd = function(p) {
     document.getElementById('color-other-inp').value = '';
   } else { secC.style.display='none'; }
 
-  if (true) {
+  const sizes = (p.grp === 'AYAKKABI') ? ALL_SIZES : (p.sizes || []);
+  if (sizes.length) {
     secS.style.display = '';
     document.getElementById('size-chips').innerHTML =
-      ALL_SIZES.map(s => `<div class="chip" data-size="${s}">${s}</div>`).join('')
+      sizes.map(s => `<div class="chip" data-size="${s}">${s}</div>`).join('')
       + '<div class="chip chip-other" data-size="__other__">Diğer</div>';
     document.getElementById('size-other-inp').style.display = 'none';
     document.getElementById('size-other-inp').value = '';
@@ -454,6 +457,7 @@ window.ekle = function() {
     arcType='online';
     document.getElementById('arc-online').classList.add('active');
     document.getElementById('arc-fiziksel').classList.remove('active');
+    document.getElementById('arc-normal').classList.remove('active');
     document.getElementById('adet-inp').value='1';
     document.getElementById('color-other-inp').style.display='none';
     document.getElementById('color-other-inp').value='';
@@ -508,7 +512,7 @@ function renderStok() {
       <div class="stok-item">
         <div class="stok-item-left">
           <div class="stok-item-name">${v.name}</div>
-          <div class="stok-item-sub">${[v.color,v.size?'No '+v.size:''].filter(Boolean).join(' · ')||'—'} <span style="display:inline-block;margin-left:4px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:100px;background:${v.arcType==='fiziksel'?'#fefce8':'#eff6ff'};border:1px solid ${v.arcType==='fiziksel'?'#fde68a':'#bfdbfe'};color:${v.arcType==='fiziksel'?'#854d0e':'#1d4ed8'}">${v.arcType==='fiziksel'?'📦 Fiziksel':'🌐 Online'}</span></div>
+          <div class="stok-item-sub">${[v.color,v.size?'No '+v.size:''].filter(Boolean).join(' · ')||'—'} <span style="display:inline-block;margin-left:4px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:100px;background:${v.arcType==='fiziksel'?'#fefce8':v.arcType==='normal'?'#f0fdf4':'#eff6ff'};border:1px solid ${v.arcType==='fiziksel'?'#fde68a':v.arcType==='normal'?'#bbf7d0':'#bfdbfe'};color:${v.arcType==='fiziksel'?'#854d0e':v.arcType==='normal'?'#166534':'#1d4ed8'}">${v.arcType==='fiziksel'?'📦 Fiziksel':v.arcType==='normal'?'🏪 Normal':'🌐 Online'}</span></div>
         </div>
         <div class="stok-item-right">
           <button class="adj-btn" onclick="adjAdet('${k}',-1)">−</button>
@@ -572,7 +576,7 @@ window.clearStok = function() {
 window.exportCSV = function() {
   const rows=[['Kategori','Ürün','Renk','Beden','Adet','Arşiv Tipi','Zaman']];
   Object.values(stokItems).sort((a,b)=>a.ts-b.ts).forEach(v=>{
-    rows.push([v.grp,v.name,v.color||'',v.size||'',v.adet,v.arcType==='fiziksel'?'Fiziksel Arşiv':'Online Arşiv',new Date(v.ts).toLocaleTimeString('tr-TR')]);
+    rows.push([v.grp,v.name,v.color||'',v.size||'',v.adet,v.arcType==='fiziksel'?'Fiziksel Arşiv':v.arcType==='normal'?'Normal Stok':'Online Arşiv',new Date(v.ts).toLocaleTimeString('tr-TR')]);
   });
   const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');
